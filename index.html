@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Prosta aplikacja ToDo z obsługą offline i powiadomieniami">
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ToDo List">
+    
+    <title>ToDo List</title>
+    
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Ikony -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <!-- Fonty -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Style -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Offline Indicator -->
+    <div id="offline-indicator" class="offline-indicator hidden">
+        <span class="offline-icon">📡</span>
+        <span>Tryb offline</span>
+    </div>
+
+    <!-- Install Prompt -->
+    <div id="install-prompt" class="install-prompt hidden">
+        <p>Zainstaluj aplikację na swoim urządzeniu!</p>
+        <div class="install-buttons">
+            <button id="install-btn" class="btn btn-accent">Zainstaluj</button>
+            <button id="install-dismiss" class="btn btn-ghost">Później</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">
+                <span class="title-icon">☑</span>
+                <span id="view-title">ToDo List</span>
+            </h1>
+        </header>
+
+        <!-- Main Content - Views -->
+        <main id="main-content" class="main-content">
+            
+            <!-- VIEW 1: Tasks -->
+            <section id="view-tasks" class="view active" data-view="tasks">
+                <form id="todo-form" class="todo-form">
+                    <input 
+                        type="text" 
+                        id="todo-input" 
+                        class="todo-input" 
+                        placeholder="Co musisz zrobić?"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="btn btn-add">
+                        <span class="btn-icon">+</span>
+                        <span class="btn-text">Dodaj</span>
+                    </button>
+                </form>
+
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">Wszystkie</button>
+                    <button class="filter-btn" data-filter="active">Aktywne</button>
+                    <button class="filter-btn" data-filter="completed">Ukończone</button>
+                </div>
+
+                <div class="stats">
+                    <span class="stat-item">
+                        <span id="total-count" class="stat-number">0</span> zadań
+                    </span>
+                    <span class="stat-separator">•</span>
+                    <span class="stat-item">
+                        <span id="completed-count" class="stat-number">0</span> ukończonych
+                    </span>
+                </div>
+
+                <ul id="todo-list" class="todo-list"></ul>
+
+                <div class="actions" id="actions">
+                    <button id="clear-completed" class="btn btn-clear">
+                        Usuń ukończone
+                    </button>
+                </div>
+
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <p>Brak zadań do wyświetlenia</p>
+                    <p class="empty-hint">Dodaj nowe zadanie powyżej</p>
+                </div>
+            </section>
+
+            <!-- VIEW 2: Statistics -->
+            <section id="view-stats" class="view" data-view="stats">
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-card-icon">📊</div>
+                        <div class="stat-card-value" id="stats-total">0</div>
+                        <div class="stat-card-label">Wszystkie zadania</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">✅</div>
+                        <div class="stat-card-value" id="stats-completed">0</div>
+                        <div class="stat-card-label">Ukończone</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">⏳</div>
+                        <div class="stat-card-value" id="stats-active">0</div>
+                        <div class="stat-card-label">Aktywne</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-icon">📈</div>
+                        <div class="stat-card-value" id="stats-percent">0%</div>
+                        <div class="stat-card-label">Postęp</div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <h3>Postęp wykonania</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <h3>Ostatnie aktywności</h3>
+                    <ul id="recent-tasks" class="recent-list"></ul>
+                </div>
+
+                <button id="share-stats" class="btn btn-accent btn-full">
+                    <span>📤</span> Udostępnij statystyki
+                </button>
+            </section>
+
+            <!-- VIEW 3: Settings -->
+            <section id="view-settings" class="view" data-view="settings">
+                <div class="settings-list">
+                    <div class="settings-group">
+                        <h3>Powiadomienia</h3>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Włącz powiadomienia</span>
+                                <span class="setting-desc">Otrzymuj przypomnienia o zadaniach</span>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="notifications-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item" id="notification-test-container">
+                            <button id="test-notification" class="btn btn-ghost btn-full">
+                                🔔 Wyślij testowe powiadomienie
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Wibracje</h3>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-label">Feedback haptyczny</span>
+                                <span class="setting-desc">Wibruj przy akcjach</span>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="vibration-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Dane</h3>
+                        
+                        <div class="setting-item">
+                            <button id="export-data" class="btn btn-ghost btn-full">
+                                📥 Eksportuj zadania
+                            </button>
+                        </div>
+
+                        <div class="setting-item">
+                            <button id="import-data" class="btn btn-ghost btn-full">
+                                📤 Importuj zadania
+                            </button>
+                            <input type="file" id="import-file" accept=".json" hidden>
+                        </div>
+
+                        <div class="setting-item danger">
+                            <button id="clear-all-data" class="btn btn-danger btn-full">
+                                🗑️ Usuń wszystkie dane
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Informacje</h3>
+                        <div class="setting-item info">
+                            <span>Wersja aplikacji</span>
+                            <span id="app-version">1.0.0</span>
+                        </div>
+                        <div class="setting-item info">
+                            <span>Status Service Worker</span>
+                            <span id="sw-status">Sprawdzanie...</span>
+                        </div>
+                        <div class="setting-item info">
+                            <span>Tryb pracy</span>
+                            <span id="connection-status">Online</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="tasks">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">Zadania</span>
+            </button>
+            <button class="nav-item" data-view="stats">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Statystyki</span>
+            </button>
+            <button class="nav-item" data-view="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Ustawienia</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

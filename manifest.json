@@ -1,0 +1,49 @@
+{
+  "name": "ToDo List - Zarządzaj zadaniami",
+  "short_name": "ToDo List",
+  "description": "Prosta aplikacja do zarządzania zadaniami z obsługą offline i powiadomieniami",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#f59e0b",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "pl-PL",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dodaj zadanie",
+      "short_name": "Dodaj",
+      "description": "Szybko dodaj nowe zadanie",
+      "url": "/index.html?view=tasks&action=add",
+      "icons": [{ "src": "icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Statystyki",
+      "short_name": "Stats",
+      "description": "Zobacz statystyki zadań",
+      "url": "/index.html?view=stats",
+      "icons": [{ "src": "icons/icon.svg", "sizes": "any" }]
+    }
+  ]
+}
